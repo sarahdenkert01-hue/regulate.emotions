@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What Do I Need Right Now?</title>
+  <style>
+    :root {
+      --bg: #f7f5fb;
+      --card: rgba(255,255,255,0.94);
+      --text: #282433;
+      --muted: #6e687b;
+      --border: #ddd8e8;
+      --accent: #7763a8;
+      --accent-soft: #eee9f8;
+      --soft-green: #edf5f0;
+      --soft-blue: #eef3f8;
+      --soft-warm: #f8f2ea;
+      --good: #567661;
+      --shadow: 0 14px 40px rgba(75, 60, 105, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(195, 184, 226, 0.28), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(196, 218, 214, 0.22), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(900px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .hero { margin-bottom: 18px; }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      margin: 0;
+      color: var(--muted);
+      max-width: 700px;
+      font-size: 1.02rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 5vw, 34px);
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .progress-track {
+      height: 8px;
+      flex: 1;
+      border-radius: 999px;
+      background: #ebe7f1;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
+
+    .progress-text {
+      font-size: .88rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .helper {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .option {
+      min-height: 64px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .option:hover {
+      border-color: #b9acd6;
+      transform: translateY(-1px);
+    }
+
+    .option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .option .sub {
+      display: block;
+      color: var(--muted);
+      font-size: .86rem;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      min-height: 46px;
+      padding: 0 18px;
+      cursor: pointer;
+      font-weight: 700;
+      font: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #efedf3;
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .range-wrap { margin: 22px 0 4px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .85rem;
+      gap: 16px;
+    }
+
+    .intensity-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 8px 0 0;
+    }
+
+    .tool-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .tool-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .tool-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+
+    .tool-card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    .tool-card ol {
+      margin: 8px 0 0 20px;
+      padding: 0;
+    }
+
+    .tool-card li { margin-bottom: 6px; }
+
+    .pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: .78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--soft-blue);
+      color: var(--muted);
+      font-size: .92rem;
+      margin-top: 18px;
+    }
+
+    .reflection {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--soft-green);
+    }
+
+    .reflection strong { display: block; margin-bottom: 6px; }
+
+    .result {
+      margin-top: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--good);
+    }
+
+    .option:focus-visible,
+    .btn:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(119, 99, 168, .25);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .options { grid-template-columns: 1fr; }
+      .card { border-radius: 20px; }
+      .wrap { width: min(100% - 18px, 900px); padding-top: 18px; }
+      .actions { flex-direction: column-reverse; }
+      .actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Emotion Regulation Tool</div>
+      <h1>What Do I Need Right Now?</h1>
+      <p class="intro">
+        Regulation is not about forcing yourself to calm down. It is about noticing what your system is doing and choosing something that may help you feel a little more supported.
+      </p>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="progress-wrap">
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">Step 1 of 4</div>
+      </div>
+      <div id="stepContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const state = {
+        currentState: "",
+        context: "",
+        time: "",
+        before: 6,
+        after: 6,
+        chosenTool: ""
+      };
+
+      let currentStep = 0;
+
+      const stateOptions = [
+        { value: "activated", label: "⚡ Activated / keyed up", sub: "Restless, tense, jittery, heart racing, hard to sit still." },
+        { value: "anxious", label: "🌪️ Anxious / spiraling", sub: "Worrying, overthinking, checking, reassurance-seeking." },
+        { value: "angry", label: "🔥 Angry / irritated", sub: "Hot, tense, defensive, ready to argue or snap." },
+        { value: "overwhelmed", label: "🌊 Overwhelmed", sub: "Too much input, too many demands, everything feels urgent." },
+        { value: "shutdown", label: "🫥 Shut down / numb", sub: "Disconnected, frozen, blank, heavy, hard to access anything." },
+        { value: "sad", label: "💧 Sad / hurt", sub: "Heavy, tender, tearful, lonely, disappointed." },
+        { value: "sensory", label: "🔊 Sensory overload", sub: "Noise, light, touch, movement, or people feel like too much." },
+        { value: "unsure", label: "🤷 I’m not sure", sub: "Something feels off, but I can’t tell what kind of regulation I need." }
+      ];
+
+      const contextOptions = [
+        { value: "private", label: "🏠 I have privacy", sub: "I can move, make noise, lie down, or take more space." },
+        { value: "public", label: "👥 I’m around other people", sub: "I need something discreet." },
+        { value: "work", label: "💻 I’m working / in a task", sub: "I need something that won’t completely derail what I’m doing." },
+        { value: "bed", label: "🛏️ I’m trying to rest", sub: "I want to settle without adding more stimulation." }
+      ];
+
+      const timeOptions = [
+        { value: "1", label: "About 1 minute" },
+        { value: "5", label: "About 5 minutes" },
+        { value: "10", label: "10+ minutes" }
+      ];
+
+      const tools = {
+        activated: [
+          {
+            title: "Heavy + slow",
+            tag: "Discharge + grounding",
+            why: "When your body has too much activation, pushing against something or adding controlled pressure can give that energy somewhere to go.",
+            steps: ["Press both palms firmly into a wall or desk for 10–15 seconds.", "Release slowly.", "Repeat 3 times while noticing your feet on the floor."]
+          },
+          {
+            title: "Longer exhale",
+            tag: "Downshift",
+            why: "A slightly longer exhale can help signal that the immediate demand is decreasing.",
+            steps: ["Breathe in comfortably.", "Let the exhale be a little longer than the inhale.", "Repeat for 5 slow breaths. Do not force a deep breath."]
+          },
+          {
+            title: "Move on purpose",
+            tag: "Use the energy",
+            why: "Sometimes regulation means using activation rather than trying to suppress it.",
+            steps: ["Walk, pace, stretch, shake out your arms, or do 10 slow squats.", "Keep the movement intentional rather than frantic.", "Pause and notice whether the intensity changed at all."]
+          }
+        ],
+        anxious: [
+          {
+            title: "Orient to what is actually here",
+            tag: "Present-moment grounding",
+            why: "Anxiety often pulls attention toward what might happen next. Orienting brings some attention back to what is happening now.",
+            steps: ["Look around slowly.", "Name 3 things you can see and 2 sounds you can hear.", "Name one fact that is true right now: “Right now, I am…”"]
+          },
+          {
+            title: "Contain the next step",
+            tag: "Reduce uncertainty",
+            why: "Trying to solve the whole future at once tends to feed spiraling.",
+            steps: ["Ask: What am I trying to solve right now?", "Ask: Does this need an answer this minute?", "Choose one next step—or intentionally choose no action yet."]
+          },
+          {
+            title: "Unhook from the thought",
+            tag: "Create distance",
+            why: "You do not need to prove or disprove every anxious thought in order to respond differently to it.",
+            steps: ["Notice the thought.", "Add: “My brain is telling me…” before it.", "Then ask: What would I do in the next 5 minutes if I did not have to solve this thought first?"]
+          }
+        ],
+        angry: [
+          {
+            title: "Pause the interaction",
+            tag: "Protect the next move",
+            why: "Anger can create pressure to act immediately. A pause gives you more choice.",
+            steps: ["Do not send the text or continue the argument yet.", "Step away if you safely can.", "Give your body 5–10 minutes before deciding what you want to say."]
+          },
+          {
+            title: "Push + release",
+            tag: "Physical discharge",
+            why: "Anger often comes with muscular activation. Controlled resistance can help release some of it.",
+            steps: ["Push your palms together firmly for 10 seconds.", "Release slowly.", "Repeat 3 times, noticing jaw and shoulders."]
+          },
+          {
+            title: "Name what the anger is protecting",
+            tag: "Get underneath it",
+            why: "Anger may be signaling a crossed boundary, hurt, unfairness, fear, or feeling dismissed.",
+            steps: ["Finish: “I’m angry because something feels…”", "Try: unfair / dismissive / unsafe / hurtful / out of my control.", "You do not have to solve it yet—just name the signal."]
+          }
+        ],
+        overwhelmed: [
+          {
+            title: "Reduce the field",
+            tag: "Less input",
+            why: "When everything feels important, the nervous system has trouble sorting signal from noise.",
+            steps: ["Stop adding new tasks for 2 minutes.", "Write down everything competing for attention.", "Circle only the one thing that matters next."]
+          },
+          {
+            title: "Lower stimulation",
+            tag: "Sensory reduction",
+            why: "Overwhelm is often made worse by unnecessary sensory or cognitive input.",
+            steps: ["Silence one source of input: notifications, music, TV, extra tabs, conversation.", "Dim lights or move somewhere quieter if possible.", "Give yourself 2 minutes before deciding the next task."]
+          },
+          {
+            title: "Make the task smaller",
+            tag: "Reduce demand",
+            why: "A nervous system under load often needs a smaller target, not more motivation.",
+            steps: ["Ask: What would count as 10% of this task?", "Choose the smallest visible action.", "Do only that step before reassessing."]
+          }
+        ],
+        shutdown: [
+          {
+            title: "Gentle sensory wake-up",
+            tag: "Re-engage slowly",
+            why: "Shutdown often responds better to gentle activation than demands to “snap out of it.”",
+            steps: ["Hold something cool or textured.", "Look around and name 3 colors.", "Move one body part slowly—hands, feet, shoulders."]
+          },
+          {
+            title: "Tiny movement",
+            tag: "Unfreeze",
+            why: "The goal is not productivity. It is simply creating a little movement in the system.",
+            steps: ["Sit up, stand, or shift position if you can.", "Take 5 slow steps.", "Notice whether you feel even 1% more present."]
+          },
+          {
+            title: "Borrow structure",
+            tag: "Reduce decisions",
+            why: "When you are shut down, deciding what to do can be harder than doing something simple.",
+            steps: ["Drink water.", "Use the bathroom if needed.", "Eat something simple if you have not eaten.", "Then choose one low-demand next step."]
+          }
+        ],
+        sad: [
+          {
+            title: "Add comfort before solving",
+            tag: "Support",
+            why: "Sadness and hurt often need acknowledgment before problem-solving becomes useful.",
+            steps: ["Find one physically comforting thing: blanket, warm drink, soft clothing, pet, supportive posture.", "Let yourself notice the feeling without explaining it away.", "Ask: Do I need comfort, connection, or space?"]
+          },
+          {
+            title: "Let the feeling have a container",
+            tag: "Make room",
+            why: "Trying not to feel sadness can sometimes make it take up more space.",
+            steps: ["Set a 5-minute timer.", "Write or sit with: “What hurts about this is…”", "When the timer ends, decide whether you want more time or a transition."]
+          },
+          {
+            title: "Reach toward connection",
+            tag: "Reduce isolation",
+            why: "Hurt can create the urge to disappear even when connection would help.",
+            steps: ["Think of one safe person.", "Send something small: “Rough moment. Can you say hi?”", "You do not need to explain everything."]
+          }
+        ],
+        sensory: [
+          {
+            title: "Turn something down",
+            tag: "Reduce input",
+            why: "Regulation may mean changing the environment rather than changing yourself.",
+            steps: ["Identify the loudest or most irritating source of input.", "Reduce or remove one thing if possible.", "Consider headphones, lower light, fewer layers, less conversation, or a quieter room."]
+          },
+          {
+            title: "Add predictable input",
+            tag: "Sensory anchor",
+            why: "Consistent, chosen sensation can feel easier to process than chaotic stimulation.",
+            steps: ["Try firm pressure, a weighted item, rhythmic movement, or a familiar texture.", "Keep the input steady and predictable.", "Stop if it feels more irritating rather than regulating."]
+          },
+          {
+            title: "Give yourself an exit",
+            tag: "Lower demand",
+            why: "Knowing you are allowed to leave or pause can reduce the sense of being trapped.",
+            steps: ["Identify where you could step away for 2–5 minutes.", "Use a simple line if needed: “I need a quick break.”", "Return only when you have enough capacity."]
+          }
+        ],
+        unsure: [
+          {
+            title: "Start with the body",
+            tag: "Gather clues",
+            why: "You do not need the emotion first. Physical cues can tell you whether you need more activation, less activation, or less input.",
+            steps: ["Notice: tense or heavy? restless or frozen? hot or numb?", "If tense/restless: try pressure or movement.", "If heavy/frozen: try gentle sensory activation.", "If everything is too much: reduce input."]
+          },
+          {
+            title: "Try one neutral reset",
+            tag: "Low-risk experiment",
+            why: "When you are unsure, a simple neutral action can help you gather more information.",
+            steps: ["Drink some water.", "Unclench jaw and shoulders.", "Stand up or change rooms.", "Then ask again: What feels different, if anything?"]
+          },
+          {
+            title: "Check the basics",
+            tag: "Capacity check",
+            why: "Sometimes emotional regulation gets harder when basic needs are running low.",
+            steps: ["Have I eaten?", "Have I had water?", "Do I need the bathroom?", "Am I exhausted, overheated, cold, or overstimulated?", "Address one basic need first if you can."]
+          }
+        ]
+      };
+
+      function updateProgress() {
+        const total = 4;
+        const shown = Math.min(currentStep + 1, total);
+        const pct = currentStep >= 4 ? 100 : ((shown - 1) / total) * 100;
+        document.getElementById("progressBar").style.width = `${pct}%`;
+        document.getElementById("progressText").textContent =
+          currentStep >= 4 ? "Your tools" : `Step ${shown} of ${total}`;
+      }
+
+      function mount(node) {
+        const c = document.getElementById("stepContainer");
+        c.innerHTML = "";
+        c.appendChild(node);
+      }
+
+      function shell(title, helper = "") {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `<h2>${title}</h2>${helper ? `<p class="helper">${helper}</p>` : ""}`;
+        return wrap;
+      }
+
+      function optionButton(item, selected, handler) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option" + (selected ? " selected" : "");
+        btn.innerHTML = `<strong>${item.label}</strong>${item.sub ? `<span class="sub">${item.sub}</span>` : ""}`;
+        btn.addEventListener("click", handler);
+        return btn;
+      }
+
+      function actions(backHandler, nextHandler, disabled = false, label = "Continue") {
+        const row = document.createElement("div");
+        row.className = "actions";
+
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "btn btn-secondary";
+        back.textContent = "Back";
+        back.addEventListener("click", backHandler);
+
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "btn btn-primary";
+        next.textContent = label;
+        next.disabled = disabled;
+        next.addEventListener("click", nextHandler);
+
+        row.append(back, next);
+        return row;
+      }
+
+      function setStep(n) {
+        currentStep = n;
+        updateProgress();
+        [renderState, renderContext, renderTime, renderBefore, renderTools][n]();
+      }
+
+      function renderState() {
+        const wrap = shell(
+          "What does your system feel like right now?",
+          "Pick the closest fit. It does not have to be exact."
+        );
+        const grid = document.createElement("div");
+        grid.className = "options";
+
+        stateOptions.forEach(item => {
+          grid.appendChild(optionButton(item, state.currentState === item.value, () => {
+            state.currentState = item.value;
+            setStep(1);
+          }));
+        });
+
+        wrap.appendChild(grid);
+        mount(wrap);
+      }
+
+      function renderContext() {
+        const wrap = shell(
+          "What kind of space are you in?",
+          "This helps filter out strategies that are not realistic right now."
+        );
+        const grid = document.createElement("div");
+        grid.className = "options";
+
+        contextOptions.forEach(item => {
+          grid.appendChild(optionButton(item, state.context === item.value, () => {
+            state.context = item.value;
+            renderContext();
+          }));
+        });
+
+        wrap.appendChild(grid);
+        wrap.appendChild(actions(() => setStep(0), () => setStep(2), !state.context));
+        mount(wrap);
+      }
+
+      function renderTime() {
+        const wrap = shell(
+          "How much time do you have?",
+          "Choose what is realistic, not what sounds ideal."
+        );
+        const grid = document.createElement("div");
+        grid.className = "options";
+
+        timeOptions.forEach(item => {
+          grid.appendChild(optionButton(item, state.time === item.value, () => {
+            state.time = item.value;
+            renderTime();
+          }));
+        });
+
+        wrap.appendChild(grid);
+        wrap.appendChild(actions(() => setStep(1), () => setStep(3), !state.time));
+        mount(wrap);
+      }
+
+      function renderBefore() {
+        const wrap = shell(
+          "How intense is it right now?",
+          "This gives you a before-and-after snapshot. No need to overthink the number."
+        );
+
+        const rangeWrap = document.createElement("div");
+        rangeWrap.className = "range-wrap";
+        rangeWrap.innerHTML = `
+          <div class="intensity-value" id="beforeValue">${state.before}/10</div>
+          <input id="beforeRange" type="range" min="0" max="10" step="1" value="${state.before}" aria-label="Current intensity from 0 to 10" />
+          <div class="range-labels"><span>0 — very settled</span><span>10 — extremely intense</span></div>
+        `;
+
+        wrap.appendChild(rangeWrap);
+        wrap.appendChild(actions(() => setStep(2), () => setStep(4), false, "Show me what might help"));
+        mount(wrap);
+
+        const range = document.getElementById("beforeRange");
+        range.addEventListener("input", () => {
+          state.before = Number(range.value);
+          document.getElementById("beforeValue").textContent = `${state.before}/10`;
+        });
+      }
+
+      function filteredTools() {
+        const base = [...(tools[state.currentState] || tools.unsure)];
+
+        if (state.context === "public" || state.context === "work") {
+          base.sort((a, b) => {
+            const discreet = /Orient|Longer|Unhook|Contain|Pause|Name|Reduce|Check|neutral/i;
+            return Number(discreet.test(b.title)) - Number(discreet.test(a.title));
+          });
+        }
+
+        if (state.time === "1") return base.slice(0, 2);
+        return base.slice(0, 3);
+      }
+
+      function renderTools() {
+        const wrap = shell(
+          "Try one small thing",
+          "You do not have to do all of these. Pick the one that feels most doable—not the one that seems most impressive."
+        );
+
+        const list = document.createElement("div");
+        list.className = "tool-grid";
+
+        filteredTools().forEach((tool, i) => {
+          const card = document.createElement("div");
+          card.className = "tool-card";
+          card.innerHTML = `
+            <span class="pill">${tool.tag}</span>
+            <h3>${tool.title}</h3>
+            <p>${tool.why}</p>
+            <ol>${tool.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+            <div style="margin-top:14px;">
+              <button type="button" class="btn ${state.chosenTool === tool.title ? "btn-primary" : "btn-ghost"} choose-tool">
+                ${state.chosenTool === tool.title ? "Trying this ✓" : "I’ll try this"}
+              </button>
+            </div>
+          `;
+          card.querySelector(".choose-tool").addEventListener("click", () => {
+            state.chosenTool = tool.title;
+            renderTools();
+          });
+          list.appendChild(card);
+        });
+
+        wrap.appendChild(list);
+
+        const callout = document.createElement("div");
+        callout.className = "callout";
+        callout.textContent = "If a strategy makes you feel worse, stop. Regulation is individual—something that helps one person may be irritating or unhelpful for another.";
+        wrap.appendChild(callout);
+
+        const reflection = document.createElement("div");
+        reflection.className = "reflection";
+        reflection.innerHTML = `
+          <strong>After you try something, check again:</strong>
+          <div class="intensity-value" id="afterValue">${state.after}/10</div>
+          <input id="afterRange" type="range" min="0" max="10" step="1" value="${state.after}" aria-label="Intensity after trying a strategy from 0 to 10" />
+          <div class="range-labels"><span>0 — very settled</span><span>10 — extremely intense</span></div>
+          <div class="result" id="resultText"></div>
+        `;
+        wrap.appendChild(reflection);
+
+        const row = document.createElement("div");
+        row.className = "actions";
+
+        const restart = document.createElement("button");
+        restart.type = "button";
+        restart.className = "btn btn-secondary";
+        restart.textContent = "Start over";
+        restart.addEventListener("click", () => {
+          state.currentState = "";
+          state.context = "";
+          state.time = "";
+          state.before = 6;
+          state.after = 6;
+          state.chosenTool = "";
+          setStep(0);
+        });
+
+        const change = document.createElement("button");
+        change.type = "button";
+        change.className = "btn btn-ghost";
+        change.textContent = "Change my answers";
+        change.addEventListener("click", () => setStep(1));
+
+        row.append(restart, change);
+        wrap.appendChild(row);
+
+        mount(wrap);
+
+        const afterRange = document.getElementById("afterRange");
+        const afterValue = document.getElementById("afterValue");
+        const resultText = document.getElementById("resultText");
+
+        function updateResult() {
+          state.after = Number(afterRange.value);
+          afterValue.textContent = `${state.after}/10`;
+
+          if (!state.chosenTool) {
+            resultText.textContent = "Choose a strategy above if you want to track what you tried.";
+            return;
+          }
+
+          const diff = state.before - state.after;
+          if (diff >= 2) {
+            resultText.textContent = `${state.chosenTool} seemed to help some. Before: ${state.before}/10 → After: ${state.after}/10.`;
+          } else if (diff === 1) {
+            resultText.textContent = `${state.chosenTool} may have helped a little. Before: ${state.before}/10 → After: ${state.after}/10.`;
+          } else if (diff === 0) {
+            resultText.textContent = `No noticeable change yet. That does not mean you did it wrong—this strategy may just not be what your system needs right now.`;
+          } else {
+            resultText.textContent = `Your intensity went up. Consider stopping this strategy and trying something different or reducing demands/input.`;
+          }
+        }
+
+        afterRange.addEventListener("input", updateResult);
+        updateResult();
+      }
+
+      setStep(0);
+    })();
+  </script>
+</body>
+</html>
